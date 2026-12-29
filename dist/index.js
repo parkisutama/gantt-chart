@@ -1701,13 +1701,147 @@ function as({ rows: e, virtualItems: t, rowHeight: n, totalHeight: r, width: i, 
 		})]
 	});
 }
+// src/features/bars/components/GanttSecondaryBar.tsx
+function os({ id: e, bar: t, origin: n, msPerPixel: r, defaultStepMs: i, timelineWidth: a, top: s, height: c, isVisible: l, onDragChange: u, onChange: d }) {
+	let m = {
+		start: t.startDate ? j(t.startDate).valueOf() : NaN,
+		end: t.endDate ? j(t.endDate).valueOf() : NaN
+	}, [h, v] = p(null), y = f(void 0), b = f(null), x = $({
+		origin: n,
+		onChange: d
+	});
+	o(() => () => {
+		b.current?.(), y.current?.();
+	}, [
+		t.startDate,
+		t.endDate,
+		r
+	]);
+	let S = h ?? m, C = (S.start - n) / r, w = (S.end - n) / r, T = S.end === S.start, E = Math.max(T ? c : 1, w - C), D = T ? C - E / 2 : C;
+	if (!Number.isFinite(C) || !Number.isFinite(w) || w < C || !h && (D + E < 0 || D > a || !l(D, E))) return null;
+	let O = !!(d && (t.canMove ?? t.editable)), k = !!(d && !T && (t.canResizeStart ?? t.editable)), A = !!(d && !T && (t.canResizeEnd ?? t.editable));
+	return /* @__PURE__ */ _("div", {
+		className: [
+			"gantt-secondary-bar",
+			T && "point",
+			(O || k || A) && "editable",
+			t.className
+		].filter(Boolean).join(" "),
+		"data-secondary-task-id": e,
+		title: t.label,
+		"aria-label": t.label,
+		onPointerDown: (n) => {
+			if (!n.isPrimary || n.button !== 0 || y.current) return;
+			let a = n.currentTarget, o = a.parentElement, s = a.ownerDocument, c = s.defaultView;
+			if (!o) return;
+			let l = n.target.dataset.secondaryResize, d = l === "start" && k ? "start" : l === "end" && A ? "end" : O ? "move" : null;
+			if (!d) return;
+			n.stopPropagation();
+			let { pointerId: f, pointerType: p, clientX: h, clientY: g } = n;
+			b.current?.();
+			let _ = ts({
+				pointerId: f,
+				pointerType: p,
+				clientX: h,
+				clientY: g
+			}, (n) => {
+				let a = x.current.origin + (n - o.getBoundingClientRect().left) * r, l = t.stepMs ?? i, h = Number.isFinite(l) && l > 0 ? l : i, g = Math.min(m.end - m.start, Math.max(0, t.minimumDurationMs ?? 0)), _ = t.maxEndDate ? j(t.maxEndDate).valueOf() : NaN, b = Number.isFinite(_) ? Math.max(m.end, _) : 1e400, S = p === "mouse" ? void 0 : ns(s), C = m;
+				u(e), v(m);
+				let w = (e) => {
+					let t = x.current.origin + (e - o.getBoundingClientRect().left) * r, n = Math.round((t - a) / h) * h;
+					if (d === "move") {
+						let e = Math.min(n, b - m.end);
+						return {
+							start: m.start + e,
+							end: m.end + e
+						};
+					}
+					return d === "start" ? {
+						start: Math.min(m.start + n, m.end - g),
+						end: m.end
+					} : {
+						start: m.start,
+						end: Math.min(b, Math.max(m.start + g, m.end + n))
+					};
+				};
+				function T(e) {
+					e.pointerId === f && (C = w(e.clientX), v(C));
+				}
+				function E(t) {
+					t.pointerId === f && (t.type === "pointerup" && (C = w(t.clientX)), O(), t.type === "pointerup" && (C.start !== m.start || C.end !== m.end) && x.current.onChange?.(e, {
+						startDate: j(C.start).toISOString(),
+						endDate: j(C.end).toISOString()
+					}));
+				}
+				function D(e) {
+					e.key === "Escape" && O();
+				}
+				function O() {
+					s.removeEventListener("pointermove", T), s.removeEventListener("pointerup", E), s.removeEventListener("pointercancel", E), s.removeEventListener("keydown", D), c?.removeEventListener("blur", O), S?.(), y.current = void 0, u(null), v(null);
+				}
+				s.addEventListener("pointermove", T), s.addEventListener("pointerup", E), s.addEventListener("pointercancel", E), s.addEventListener("keydown", D), c?.addEventListener("blur", O), y.current = O;
+			}, s);
+			b.current = _;
+		},
+		onClick: (e) => e.stopPropagation(),
+		style: {
+			left: D,
+			top: s,
+			width: E,
+			height: c,
+			backgroundColor: t.color,
+			cursor: O ? "grab" : k || A ? "ew-resize" : void 0
+		},
+		children: [
+			/* @__PURE__ */ g("span", {
+				className: "gantt-secondary-caption",
+				children: t.caption ?? t.label
+			}),
+			k && /* @__PURE__ */ g("span", {
+				className: "gantt-secondary-resize",
+				"data-secondary-resize": "start"
+			}),
+			A && /* @__PURE__ */ g("span", {
+				className: "gantt-secondary-resize",
+				"data-secondary-resize": "end"
+			})
+		]
+	});
+}
+// src/features/bars/components/GanttSecondaryBarsLayer.tsx
+function ss({ rows: e, virtualItems: t, isBarVisible: n, geometry: r, secondaryBars: i, onSecondaryBarChange: a }) {
+	let [o, s] = p(null), c = Z((e) => e.bottomRowCells), l = Z((e) => e.selectedScale), u = c[0]?.startDate.valueOf(), d = c.at(-1);
+	if (u === void 0 || !d) return null;
+	let f = an(l), m = R[l].basePxPerDragStep * f, h = (d.startDate.valueOf() - u) / f + d.widthPx, _ = new Set(t.map((e) => e.index)), v = o === null ? -1 : e.findIndex((e) => e.tasks.some((e) => e.id === o));
+	return v >= 0 && _.add(v), /* @__PURE__ */ g("div", {
+		className: "gantt-secondary-bars",
+		children: [..._].flatMap((t) => e[t]?.tasks.map((e) => {
+			let o = i[e.id];
+			if (!o) return null;
+			let c = e.isSummary ? r.summaryBarHeight : r.barHeight, l = (r.rowHeight - c) / 2 - 3, d = Math.max(1, Math.min(20, l)), p = Math.max(t * r.rowHeight, (t + 1) * r.rowHeight - d - 3);
+			return /* @__PURE__ */ g(os, {
+				id: e.id,
+				bar: o,
+				origin: u,
+				msPerPixel: f,
+				defaultStepMs: m,
+				timelineWidth: h,
+				top: p,
+				height: d,
+				isVisible: n,
+				onDragChange: s,
+				onChange: a
+			}, e.id);
+		}) ?? [])
+	});
+}
 // src/features/timeline/hooks/useGanttScrollApi.ts
-function os(e) {
+function cs(e) {
 	let t = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 	return e?.smooth === !1 || t ? "auto" : "smooth";
 }
-function ss({ scrollRef: e, bottomRowCells: t, transformedTasks: n, hierarchy: r, selectedScale: a, viewportInsetPx: o, growsLeft: s, zoomTo: c, geometry: l }) {
-	let { rowHeight: p } = l, m = X(), h = i((e, t, n) => s && Math.min(e.scrollLeft, t) <= dn(e.clientWidth - o) ? "auto" : os(n), [s, o]), g = i((n, r) => {
+function ls({ scrollRef: e, bottomRowCells: t, transformedTasks: n, hierarchy: r, selectedScale: a, viewportInsetPx: o, growsLeft: s, zoomTo: c, geometry: l }) {
+	let { rowHeight: p } = l, m = X(), h = i((e, t, n) => s && Math.min(e.scrollLeft, t) <= dn(e.clientWidth - o) ? "auto" : cs(n), [s, o]), g = i((n, r) => {
 		let i = e.current, s = ti(j(n), t, a);
 		if (!i || s === null) return;
 		let c = i.clientWidth - o, l = Math.max(0, r?.align === "start" ? s : s - c / 2);
@@ -1788,135 +1922,11 @@ function ss({ scrollRef: e, bottomRowCells: t, transformedTasks: n, hierarchy: r
 	};
 }
 // src/features/bars/hooks/useGanttBarDrag.ts
-function cs(e, t, n) {
+function us(e, t, n) {
 	let r = n !== "mouse", i = r ? 44 : 8, a = r ? 132 : 24;
 	if (e.width < a) return null;
 	let o = t - e.left;
 	return o <= i ? "left" : o >= e.width - i ? "right" : null;
-}
-// src/features/bars/components/GanttSecondaryBar.tsx
-function ls({ id: e, bar: t, origin: n, msPerPixel: r, defaultStepMs: i, timelineWidth: a, top: s, height: c, isVisible: l, onDragChange: u, onChange: d }) {
-	let m = {
-		start: t.startDate ? j(t.startDate).valueOf() : NaN,
-		end: t.endDate ? j(t.endDate).valueOf() : NaN
-	}, [h, _] = p(null), v = f(void 0), y = f(null), b = $({
-		origin: n,
-		onChange: d
-	});
-	o(() => () => {
-		y.current?.(), v.current?.();
-	}, [
-		t.startDate,
-		t.endDate,
-		r
-	]);
-	let x = h ?? m, S = (x.start - n) / r, C = (x.end - n) / r, w = x.end === x.start, T = Math.max(w ? c : 1, C - S), E = w ? S - T / 2 : S;
-	if (!Number.isFinite(S) || !Number.isFinite(C) || C < S || !h && (E + T < 0 || E > a || !l(E, T))) return null;
-	let D = !!(d && (t.canMove ?? t.editable)), O = !!(d && !w && (t.canResizeStart ?? t.editable)), k = !!(d && !w && (t.canResizeEnd ?? t.editable));
-	return /* @__PURE__ */ g("div", {
-		className: [
-			"gantt-secondary-bar",
-			w && "point",
-			(D || O || k) && "editable",
-			t.className
-		].filter(Boolean).join(" "),
-		"data-secondary-task-id": e,
-		title: t.label,
-		"aria-label": t.label,
-		onPointerDown: (n) => {
-			if (!n.isPrimary || n.button !== 0 || v.current) return;
-			let a = n.currentTarget, o = a.parentElement, s = a.ownerDocument;
-			if (!o) return;
-			let c = cs(a.getBoundingClientRect(), n.clientX, n.pointerType), l = c === "left" && O ? "start" : c === "right" && k ? "end" : D ? "move" : null;
-			if (!l) return;
-			n.stopPropagation();
-			let { pointerId: d, pointerType: f, clientX: p, clientY: h } = n;
-			y.current?.();
-			let g = ts({
-				pointerId: d,
-				pointerType: f,
-				clientX: p,
-				clientY: h
-			}, (n) => {
-				let a = b.current.origin + (n - o.getBoundingClientRect().left) * r, c = t.stepMs ?? i, p = Number.isFinite(c) && c > 0 ? c : i, h = Math.min(m.end - m.start, Math.max(0, t.minimumDurationMs ?? 0)), g = t.maxEndDate ? j(t.maxEndDate).valueOf() : NaN, y = Number.isFinite(g) ? Math.max(m.end, g) : 1e400, x = f === "mouse" ? void 0 : ns(s), S = m;
-				u(e), _(m);
-				let C = (e) => {
-					let t = b.current.origin + (e - o.getBoundingClientRect().left) * r, n = Math.round((t - a) / p) * p;
-					if (l === "move") {
-						let e = Math.min(n, y - m.end);
-						return {
-							start: m.start + e,
-							end: m.end + e
-						};
-					}
-					return l === "start" ? {
-						start: Math.min(m.start + n, m.end - h),
-						end: m.end
-					} : {
-						start: m.start,
-						end: Math.min(y, Math.max(m.start + h, m.end + n))
-					};
-				};
-				function w(e) {
-					e.pointerId === d && (S = C(e.clientX), _(S));
-				}
-				function T(t) {
-					t.pointerId === d && (t.type === "pointerup" && (S = C(t.clientX)), D(), t.type === "pointerup" && (S.start !== m.start || S.end !== m.end) && b.current.onChange?.(e, {
-						startDate: j(S.start).toISOString(),
-						endDate: j(S.end).toISOString()
-					}));
-				}
-				function E(e) {
-					e.key === "Escape" && D();
-				}
-				function D() {
-					s.removeEventListener("pointermove", w), s.removeEventListener("pointerup", T), s.removeEventListener("pointercancel", T), s.removeEventListener("keydown", E), x?.(), v.current = void 0, u(null), _(null);
-				}
-				s.addEventListener("pointermove", w), s.addEventListener("pointerup", T), s.addEventListener("pointercancel", T), s.addEventListener("keydown", E), v.current = D;
-			}, s);
-			y.current = g;
-		},
-		onClick: (e) => e.stopPropagation(),
-		style: {
-			left: E,
-			top: s,
-			width: T,
-			height: c,
-			backgroundColor: t.color,
-			cursor: D ? "grab" : O || k ? "ew-resize" : void 0
-		},
-		children: /* @__PURE__ */ g("span", {
-			className: "gantt-secondary-caption",
-			children: t.caption ?? t.label
-		})
-	});
-}
-// src/features/bars/components/GanttSecondaryBarsLayer.tsx
-function us({ rows: e, virtualItems: t, isBarVisible: n, geometry: r, secondaryBars: i, onSecondaryBarChange: a }) {
-	let [o, s] = p(null), c = Z((e) => e.bottomRowCells), l = Z((e) => e.selectedScale), u = c[0]?.startDate.valueOf(), d = c.at(-1);
-	if (u === void 0 || !d) return null;
-	let f = an(l), m = R[l].basePxPerDragStep * f, h = (d.startDate.valueOf() - u) / f + d.widthPx, _ = new Set(t.map((e) => e.index)), v = o === null ? -1 : e.findIndex((e) => e.tasks.some((e) => e.id === o));
-	return v >= 0 && _.add(v), /* @__PURE__ */ g("div", {
-		className: "gantt-secondary-bars",
-		children: [..._].flatMap((t) => e[t]?.tasks.map((e) => {
-			let o = i[e.id];
-			if (!o) return null;
-			let c = e.isSummary ? r.summaryBarHeight : r.barHeight, l = (r.rowHeight - c) / 2 - 3, d = Math.max(1, Math.min(20, l)), p = Math.max(t * r.rowHeight, (t + 1) * r.rowHeight - d - 3);
-			return /* @__PURE__ */ g(ls, {
-				id: e.id,
-				bar: o,
-				origin: u,
-				msPerPixel: f,
-				defaultStepMs: m,
-				timelineWidth: h,
-				top: p,
-				height: d,
-				isVisible: n,
-				onDragChange: s,
-				onChange: a
-			}, e.id);
-		}) ?? [])
-	});
 }
 // src/features/dependencies/hooks/useGanttLinkDrag.ts
 var ds = {
@@ -2086,7 +2096,7 @@ function rc({ currentTask: e, options: t, interaction: n, calendar: r, autoScrol
 		let { basePxPerDragStep: d } = R[u], { canMove: p, minDate: m, maxDate: h, ...g } = z(e, n), _ = g.canResize && !ie(e), v = (e) => {
 			if (!e.isPrimary || e.button !== 0 || c.current) return;
 			a.current = !1, s.current?.(), s.current = null;
-			let t = (_ ? cs(e.currentTarget.getBoundingClientRect(), e.clientX, e.pointerType) : null) ?? (p ? "bar" : null);
+			let t = (_ ? us(e.currentTarget.getBoundingClientRect(), e.clientX, e.pointerType) : null) ?? (p ? "bar" : null);
 			if (!t) return;
 			let n = e.currentTarget, { pointerId: r, pointerType: i } = e;
 			s.current = ts({
@@ -2189,7 +2199,7 @@ function rc({ currentTask: e, options: t, interaction: n, calendar: r, autoScrol
 			}, ae = () => {
 				M && g?.scrollBy({
 					left: -M,
-					behavior: os()
+					behavior: cs()
 				}), i.setState({ barDrag: null }), i.getState().clearDragOffsets(v);
 			}, oe = () => {
 				a.current = !0, ie(), ae();
@@ -2339,7 +2349,7 @@ function rc({ currentTask: e, options: t, interaction: n, calendar: r, autoScrol
 			}
 		};
 	})(e, de ? null : re(e.progress), !!(t.editProgressOnBar && T && !de), d), nt = (e) => {
-		A.current = e.clientX, D(cs(e.currentTarget.getBoundingClientRect(), e.clientX, "mouse") !== null);
+		A.current = e.clientX, D(us(e.currentTarget.getBoundingClientRect(), e.clientX, "mouse") !== null);
 	}, rt = (t) => {
 		x() || (clearTimeout(N.current), k(!1), m?.(e, t));
 	}, it = I === "bar" ? "grabbing" : I || E && S ? "ew-resize" : C ? "grab" : "default", at = v && O && !B && !L;
@@ -3566,7 +3576,7 @@ function ip(e) {
 		V,
 		H
 	]), Q = $({
-		...ss({
+		...ls({
 			scrollRef: U,
 			bottomRowCells: V,
 			transformedTasks: q,
@@ -3720,7 +3730,7 @@ function ip(e) {
 											onDependencyCreate: ce,
 											geometry: W
 										}),
-										rt && /* @__PURE__ */ g(us, {
+										rt && /* @__PURE__ */ g(ss, {
 											rows: K,
 											virtualItems: J.virtualRows,
 											isBarVisible: J.isBarVisible,
