@@ -3,7 +3,6 @@ import dayjs from "core/dates";
 import type { GanttSecondaryBar, GanttSecondaryBarChange } from "features/bars/types";
 import { useLatestRef } from "shared/hooks/useLatestRef";
 import { armPointerGesture, suppressTouchScroll } from "shared/utils/pointerGesture";
-import { resizeEdgeAt } from "features/bars/hooks/useGanttBarDrag";
 
 interface Props {
   id: string;
@@ -70,11 +69,12 @@ export default function GanttSecondaryBarView({
     const element = e.currentTarget;
     const layer = element.parentElement;
     const doc = element.ownerDocument;
+    const win = doc.defaultView;
     if (!layer) return;
 
-    const edge = resizeEdgeAt(element.getBoundingClientRect(), e.clientX, e.pointerType);
-    const mode = edge === "left" && resizeStart ? "start"
-      : edge === "right" && resizeEnd ? "end" : move ? "move" : null;
+    const edge = (e.target as HTMLElement).dataset.secondaryResize;
+    const mode = edge === "start" && resizeStart ? "start"
+      : edge === "end" && resizeEnd ? "end" : move ? "move" : null;
     if (!mode) return;
 
     e.stopPropagation();
@@ -139,6 +139,7 @@ export default function GanttSecondaryBarView({
           doc.removeEventListener("pointerup", finish);
           doc.removeEventListener("pointercancel", finish);
           doc.removeEventListener("keydown", escape);
+          win?.removeEventListener("blur", cleanup);
           unsuppress?.();
           cancelRef.current = undefined;
           onDragChange(null);
@@ -149,6 +150,7 @@ export default function GanttSecondaryBarView({
         doc.addEventListener("pointerup", finish);
         doc.addEventListener("pointercancel", finish);
         doc.addEventListener("keydown", escape);
+        win?.addEventListener("blur", cleanup);
         cancelRef.current = cleanup;
       },
       doc
@@ -179,6 +181,8 @@ export default function GanttSecondaryBarView({
       }}
     >
       <span className="gantt-secondary-caption">{bar.caption ?? bar.label}</span>
+      {resizeStart && <span className="gantt-secondary-resize" data-secondary-resize="start" />}
+      {resizeEnd && <span className="gantt-secondary-resize" data-secondary-resize="end" />}
     </div>
   );
 }

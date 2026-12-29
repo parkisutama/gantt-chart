@@ -33,3 +33,18 @@
   text-overflow: ellipsis;
   pointer-events: none;
 }
+
+.gantt-secondary-resize {
+  position: absolute;
+  inset-block: 0;
+  width: min(33%, 8px);
+  cursor: ew-resize;
+}
+
+.gantt-secondary-resize[data-secondary-resize="start"] {
+  left: 0;
+}
+
+.gantt-secondary-resize[data-secondary-resize="end"] {
+  right: 0;
+}
