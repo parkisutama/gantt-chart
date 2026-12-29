@@ -20,6 +20,7 @@ import {
 } from "shared/task";
 import type { WorkingCalendar } from "core/calendar";
 import GanttHoverCard from "./GanttHoverCard";
+import { useBarProgress } from "../hooks/useBarProgress";
 
 interface GanttBarProps {
   currentTask: TaskTransformed;
@@ -58,7 +59,7 @@ export default function GanttBar({
     interaction,
     calendar
   );
-  const { canMove, canCreateLink } = resolveTaskInteraction(currentTask, interaction);
+  const { canMove, canCreateLink, canChangeProgress } = resolveTaskInteraction(currentTask, interaction);
   const [atResizeEdge, setAtResizeEdge] = useState(false);
   const [hovered, setHovered] = useState(false);
   const pointerXRef = useRef(0);
@@ -123,7 +124,12 @@ export default function GanttBar({
   const labelOutside = finalWidth < MIN_LABEL_INSIDE_WIDTH;
 
   const milestone = isMilestone(currentTask);
-  const progress = milestone ? null : normalizeProgress(currentTask.progress);
+  const { progress, handle } = useBarProgress(
+    currentTask,
+    milestone ? null : normalizeProgress(currentTask.progress),
+    Boolean(options.editProgressOnBar && canChangeProgress && !milestone),
+    onTasksChange
+  );
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     pointerXRef.current = e.clientX;
@@ -212,9 +218,13 @@ export default function GanttBar({
       <span
         className={`gantt-task-name${labelOutside ? " outside" : ""}`}
       >
+        {options.showProgressLabel && progress !== null && (
+          <span className="gantt-progress-label">{progress}% </span>
+        )}
         {currentTask.name}
       </span>
 
+      {handle && <span className="gantt-progress-handle" {...handle} />}
       {linkHandles}
 
       {showHoverCard && (

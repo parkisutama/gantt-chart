@@ -18,6 +18,10 @@ export interface GanttProps extends GanttInteractionConfig {
   tasks?: Task[];
   /** Called with the whole updated array after every committed edit, which the chart has already applied. */
   onTasksChange?: (updatedTasks: Task[]) => void;
+  /** Displays the recorded percentage on task bars (default false). */
+  showProgressLabel?: boolean;
+  /** Enables direct progress editing on task bars where `allowProgressChange` permits it (default false). */
+  editProgressOnBar?: boolean;
   /** Chart height, a number in px or any CSS length (default 600). A defined `style.height` wins. */
   height?: number | string;
   /** Chart width, a number in px or any CSS length (default `"100%"`). A defined `style.width` wins. */

@@ -120,6 +120,8 @@ export interface GanttGeometry {
 
 export interface GanttBarOptions {
   onTasksChange?: (updatedTasks: Task[]) => void;
+  showProgressLabel?: boolean;
+  editProgressOnBar?: boolean;
   onTaskActivate?: (task: TaskTransformed, event: ReactMouseEvent) => void;
   onTaskDoubleClick?: (task: TaskTransformed, event: ReactMouseEvent) => void;
   showTooltip?: boolean;

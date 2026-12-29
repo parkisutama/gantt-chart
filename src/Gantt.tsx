@@ -87,6 +87,8 @@ function GanttChart(
   const {
     tasks = EMPTY_TASKS,
     onTasksChange,
+    showProgressLabel,
+    editProgressOnBar,
     height = DEFAULT_HEIGHT,
     width = DEFAULT_WIDTH,
     rowHeight,
@@ -509,6 +511,8 @@ function GanttChart(
                     isBarVisible={virtual.isBarVisible}
                     options={{
                       onTasksChange,
+                      showProgressLabel,
+                      editProgressOnBar,
                       onTaskActivate: activateTask,
                       onTaskDoubleClick,
                       showTooltip,
