@@ -5,6 +5,7 @@
 @import "./features/rows/rows.css";
 @import "./features/dependencies/dependencies.css";
 @import "./features/bars/bars.css";
+@import "./features/bars/secondary-bars.css";
 @import "./features/detail/detail.css";
 
 @media (forced-colors: active) {

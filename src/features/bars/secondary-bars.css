@@ -1,0 +1,35 @@
+.gantt-secondary-bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: clip;
+  z-index: 2;
+}
+
+.gantt-secondary-bar {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  background: var(--gantt-summary-bg);
+  color: var(--gantt-foreground);
+  user-select: none;
+}
+
+.gantt-secondary-bar.editable {
+  touch-action: pan-x pan-y;
+  pointer-events: auto;
+}
+
+.gantt-secondary-bar.point {
+  border-radius: 50%;
+}
+
+.gantt-secondary-caption {
+  overflow: hidden;
+  padding-inline: 4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}

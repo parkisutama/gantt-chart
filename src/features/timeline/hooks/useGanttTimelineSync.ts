@@ -1,3 +1,4 @@
+import type { GanttSecondaryBar } from "features/bars/types";
 import { RefObject, useCallback, useLayoutEffect, useRef } from "react";
 import dayjs from "core/dates";
 import { useLatestRef } from "shared/hooks/useLatestRef";
@@ -15,6 +16,7 @@ import { GanttZoomAnchor } from "features/timeline/types";
 
 interface UseGanttTimelineSyncParams {
   rawTasks: Task[];
+  secondaryBars?: Readonly<Record<string, GanttSecondaryBar | undefined>>;
   selectedScale: GanttScaleKey;
   visibleRange: GanttVisibleRange | undefined;
   hierarchy: boolean;
@@ -30,6 +32,7 @@ interface UseGanttTimelineSyncParams {
 
 export function useGanttTimelineSync({
   rawTasks,
+  secondaryBars,
   selectedScale,
   visibleRange,
   hierarchy,
@@ -64,7 +67,8 @@ export function useGanttTimelineSync({
       selectedScale,
       visibleRange,
       hierarchy,
-      extension
+      extension,
+      secondaryBars
     );
 
     if (prevScaleRef.current !== selectedScale) {
@@ -114,7 +118,7 @@ export function useGanttTimelineSync({
 
     storeApi.setState({ bottomRowCells: bottomCells, transformedTasks });
     storeApi.getState().clearAllDragOffsets();
-  }, [rawTasks, selectedScale, visibleRange, hierarchy, extension, hasTarget, scrollRef, openingRef, createdStartRef, storeApi]);
+  }, [rawTasks, secondaryBars, selectedScale, visibleRange, hierarchy, extension, hasTarget, scrollRef, openingRef, createdStartRef, storeApi]);
 
   useLayoutEffect(() => {
     if (bottomRowCells !== prevCellsRef.current) return;

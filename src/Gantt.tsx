@@ -4,6 +4,7 @@ import GanttDragGuides from "features/bars/components/GanttDragGuides";
 import GanttGridSplitter from "features/task-list/components/GanttGridSplitter";
 import GanttTaskAddRow from "features/task-list/components/GanttTaskAddRow";
 import GanttTaskGrid from "features/task-list/components/GanttTaskGrid";
+import GanttSecondaryBarsLayer from "features/bars/components/GanttSecondaryBarsLayer";
 import GanttBarsLayer from "features/bars/components/GanttBarsLayer";
 import GanttHolidayLabels from "features/timeline/components/GanttHolidayLabels";
 import GanttNonWorkingLayer from "features/timeline/components/GanttNonWorkingLayer";
@@ -121,6 +122,8 @@ function GanttChart(
     onTaskDoubleClick,
     onTaskSelect,
     selectable,
+    secondaryBars,
+    onSecondaryBarChange,
     renderDetail,
     showDetail,
     detailTaskId,
@@ -299,6 +302,7 @@ function GanttChart(
 
   const zoomTo = useGanttTimelineSync({
     rawTasks,
+    secondaryBars,
     selectedScale,
     visibleRange,
     hierarchy,
@@ -524,6 +528,16 @@ function GanttChart(
                     onDependencyCreate={onDependencyCreate}
                     geometry={geometry}
                   />
+                  {secondaryBars && (
+                    <GanttSecondaryBarsLayer
+                      rows={rows}
+                      virtualItems={virtual.virtualRows}
+                      isBarVisible={virtual.isBarVisible}
+                      geometry={geometry}
+                      secondaryBars={secondaryBars}
+                      onSecondaryBarChange={onSecondaryBarChange}
+                    />
+                  )}
                 </div>
               </div>
             </div>

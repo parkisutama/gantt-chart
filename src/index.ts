@@ -24,7 +24,12 @@ export type {
   Holiday,
 } from './shared/types';
 export type { GanttDependencyChange } from './features/dependencies/types';
-export type { GanttTaskDraft } from './features/bars/types';
+export type {
+  GanttSecondaryBar,
+  GanttSecondaryBarChange,
+  GanttSecondaryDates,
+  GanttTaskDraft,
+} from './features/bars/types';
 export type { GanttRow } from './features/rows/utils/rows';
 
 export {

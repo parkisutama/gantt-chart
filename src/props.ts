@@ -1,5 +1,5 @@
 import { GanttTaskMoveChange } from "core/reorder";
-import { GanttTaskDraft } from "features/bars/types";
+import type { GanttSecondaryBar, GanttSecondaryBarChange, GanttTaskDraft } from "features/bars/types";
 import { GanttDependencyChange } from "features/dependencies/types";
 import { GanttScrollApi } from "features/timeline/types";
 import {
@@ -22,6 +22,10 @@ export interface GanttProps extends GanttInteractionConfig {
   showProgressLabel?: boolean;
   /** Enables direct progress editing on task bars where `allowProgressChange` permits it (default false). */
   editProgressOnBar?: boolean;
+  /** Optional secondary ranges keyed by task ID. */
+  secondaryBars?: Readonly<Record<string, GanttSecondaryBar | undefined>>;
+  /** Receives a committed secondary range edit. The caller owns secondary bar state. */
+  onSecondaryBarChange?: GanttSecondaryBarChange;
   /** Chart height, a number in px or any CSS length (default 600). A defined `style.height` wins. */
   height?: number | string;
   /** Chart width, a number in px or any CSS length (default `"100%"`). A defined `style.width` wins. */

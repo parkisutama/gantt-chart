@@ -1,3 +1,4 @@
+import type { GanttSecondaryBar, GanttSecondaryDates } from "features/bars/types";
 import { GANTT_SCALE_CONFIG, TIMELINE_SHIFT_BUFFER } from "shared/constants";
 import { Dayjs } from "dayjs";
 import {
@@ -260,7 +261,7 @@ export function snapDrawnRange(
 }
 
 export function findDateRangeFromTasks(
-  tasks: Task[],
+  tasks: readonly GanttSecondaryDates[],
   emptyAt = NaN
 ): { minDate: Dayjs; maxDate: Dayjs } {
   let minTime = Infinity;
@@ -348,7 +349,8 @@ export function computeTimelineData(
   selectedScale: GanttScaleKey,
   visibleRange?: GanttVisibleRange,
   hierarchy = false,
-  extension: GanttRangeExtension = NO_RANGE_EXTENSION
+  extension: GanttRangeExtension = NO_RANGE_EXTENSION,
+  secondaryBars?: Readonly<Record<string, GanttSecondaryBar | undefined>>
 ): TimelineData {
   const fixedStart = visibleRange?.start;
   const fixedEnd = visibleRange?.end;
@@ -360,7 +362,20 @@ export function computeTimelineData(
   let rangeEnd = fixedEnd;
 
   if (!rangeStart || !rangeEnd) {
-    const fitted = findDateRangeFromTasks(tasks, Date.now());
+    const datedRanges: GanttSecondaryDates[] = [...tasks];
+    if (secondaryBars) {
+      for (const task of tasks) {
+        const secondary = secondaryBars[task.id];
+        if (!secondary) continue;
+        const start = dayjs(secondary.startDate);
+        const end = dayjs(secondary.endDate);
+        if (secondary.startDate && secondary.endDate &&
+            start.isValid() && end.isValid() && !end.isBefore(start)) {
+          datedRanges.push(secondary);
+        }
+      }
+    }
+    const fitted = findDateRangeFromTasks(datedRanges, Date.now());
     const minDate = fixedEnd?.isBefore(fitted.minDate) ? fixedEnd : fitted.minDate;
     const maxDate = fixedStart?.isAfter(fitted.maxDate) ? fixedStart : fitted.maxDate;
     const { tickUnit, unitPerTick } = GANTT_SCALE_CONFIG[selectedScale];
